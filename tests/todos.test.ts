@@ -10,6 +10,14 @@ const server = app.server;
 
 beforeEach(async () => {
   await prisma.todo.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.user.create({
+    data: {
+      id: 'test-user-id',
+      email: 'test@test.com',
+      passwordHash: 'hash',
+    },
+  });
 });
 
 afterAll(async () => {
