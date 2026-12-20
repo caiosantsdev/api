@@ -33,4 +33,20 @@ async function start() {
   }
 }
 
-start();
+// Só inicia o servidor se executado diretamente (não importado pelo Vercel)
+if (import.meta.url === process.argv[1]) {
+  start();
+}
+
+// Export default para o Vercel serverless
+let appInstance: Awaited<ReturnType<typeof buildApp>> | null = null;
+
+export default async function handler(req: any, res: any) {
+  if (!appInstance) {
+    appInstance = await buildApp();
+    await appInstance.ready();
+  }
+
+  // Repassa a requisição Node.js para o servidor HTTP do Fastify
+  (appInstance.server as any).emit('request', req, res);
+}
