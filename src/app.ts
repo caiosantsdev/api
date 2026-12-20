@@ -2,6 +2,8 @@ import Fastify from 'fastify';
 import { env } from './utils/env.js';
 import { todoRoutes } from './routes/todos.js';
 import { swaggerPlugin } from './plugins/swagger.js';
+import { authPlugin } from './plugins/auth.js';
+import './types/fastify.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -10,6 +12,7 @@ export async function buildApp() {
     },
   });
 
+  await app.register(authPlugin);
   await app.register(swaggerPlugin);
   await app.register(todoRoutes, { prefix: '/api' });
 

@@ -45,68 +45,74 @@ function toTodoResponse(todo: {
 }
 
 export async function todoRoutes(app: FastifyInstance) {
-  app.withTypeProvider<ZodTypeProvider>();
-  app.setValidatorCompiler(validatorCompiler);
-  app.setSerializerCompiler(serializerCompiler);
+  const api = app.withTypeProvider<ZodTypeProvider>();
+  api.setValidatorCompiler(validatorCompiler);
+  api.setSerializerCompiler(serializerCompiler);
 
-  app.get(
+  api.get(
     '/todos',
     {
       schema: {
         tags: ['Todos'],
-        summary: 'List all todos',
+        summary: 'List all todos for current user',
+        security: [{ cookieAuth: [] }],
         response: { 200: z.array(TodoSchema) },
       },
     },
-    async () => {
-      const todos = await prisma.todo.findMany({ orderBy: { createdAt: 'desc' } });
+    async (req) => {
+      const todos = await prisma.todo.findMany({
+        where: { userId: req.user.sub },
+        orderBy: { createdAt: 'desc' },
+      });
       return todos.map(toTodoResponse);
     }
   );
 
-  app.get<{ Params: { id: string } }>(
+  api.get(
     '/todos/:id',
     {
       schema: {
         tags: ['Todos'],
         summary: 'Get todo by ID',
+        security: [{ cookieAuth: [] }],
         params: ParamsSchema,
         response: { 200: TodoSchema, 404: z.object({ message: z.string() }) },
       },
     },
     async (req, reply) => {
       const { id } = req.params;
-      const todo = await prisma.todo.findUnique({ where: { id } });
+      const todo = await prisma.todo.findFirst({ where: { id, userId: req.user.sub } });
       if (!todo) return reply.code(404).send({ message: 'Todo not found' });
       return toTodoResponse(todo);
     }
   );
 
-  app.post<{ Body: { title: string; description?: string | null } }>(
+  api.post(
     '/todos',
     {
       schema: {
         tags: ['Todos'],
         summary: 'Create a new todo',
+        security: [{ cookieAuth: [] }],
         body: CreateTodoSchema,
         response: { 201: TodoSchema },
       },
     },
     async (req, reply) => {
-      const todo = await prisma.todo.create({ data: req.body });
+      const todo = await prisma.todo.create({
+        data: { ...req.body, userId: req.user.sub },
+      });
       return reply.code(201).send(toTodoResponse(todo));
     }
   );
 
-  app.patch<{
-    Params: { id: string };
-    Body: { title?: string; description?: string | null; done?: boolean };
-  }>(
+  api.patch(
     '/todos/:id',
     {
       schema: {
         tags: ['Todos'],
         summary: 'Update a todo',
+        security: [{ cookieAuth: [] }],
         params: ParamsSchema,
         body: UpdateTodoSchema,
         response: { 200: TodoSchema, 404: z.object({ message: z.string() }) },
@@ -114,26 +120,27 @@ export async function todoRoutes(app: FastifyInstance) {
     },
     async (req, reply) => {
       const { id } = req.params;
-      const todo = await prisma.todo.findUnique({ where: { id } });
+      const todo = await prisma.todo.findFirst({ where: { id, userId: req.user.sub } });
       if (!todo) return reply.code(404).send({ message: 'Todo not found' });
       const updated = await prisma.todo.update({ where: { id }, data: req.body });
       return toTodoResponse(updated);
     }
   );
 
-  app.delete<{ Params: { id: string } }>(
+  api.delete(
     '/todos/:id',
     {
       schema: {
         tags: ['Todos'],
         summary: 'Delete a todo',
+        security: [{ cookieAuth: [] }],
         params: ParamsSchema,
         response: { 204: z.null(), 404: z.object({ message: z.string() }) },
       },
     },
     async (req, reply) => {
       const { id } = req.params;
-      const todo = await prisma.todo.findUnique({ where: { id } });
+      const todo = await prisma.todo.findFirst({ where: { id, userId: req.user.sub } });
       if (!todo) return reply.code(404).send({ message: 'Todo not found' });
       await prisma.todo.delete({ where: { id } });
       return reply.code(204).send();

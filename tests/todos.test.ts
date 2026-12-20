@@ -28,15 +28,15 @@ describe('Todos API', () => {
   });
 
   it('lists todos', async () => {
-    await prisma.todo.create({ data: { title: 'A' } });
-    await prisma.todo.create({ data: { title: 'B' } });
+    await prisma.todo.create({ data: { title: 'A', userId: 'test-user-id' } });
+    await prisma.todo.create({ data: { title: 'B', userId: 'test-user-id' } });
 
     const res = await request(server).get('/api/todos').expect(200);
     expect(res.body).toHaveLength(2);
   });
 
   it('gets todo by id', async () => {
-    const todo = await prisma.todo.create({ data: { title: 'Single' } });
+    const todo = await prisma.todo.create({ data: { title: 'Single', userId: 'test-user-id' } });
     const res = await request(server).get(`/api/todos/${todo.id}`).expect(200);
     expect(res.body.title).toBe('Single');
   });
@@ -49,7 +49,7 @@ describe('Todos API', () => {
   });
 
   it('updates a todo', async () => {
-    const todo = await prisma.todo.create({ data: { title: 'Old' } });
+    const todo = await prisma.todo.create({ data: { title: 'Old', userId: 'test-user-id' } });
     const res = await request(server)
       .patch(`/api/todos/${todo.id}`)
       .send({ done: true, title: 'New' })
@@ -60,7 +60,7 @@ describe('Todos API', () => {
   });
 
   it('deletes a todo', async () => {
-    const todo = await prisma.todo.create({ data: { title: 'Delete me' } });
+    const todo = await prisma.todo.create({ data: { title: 'Delete me', userId: 'test-user-id' } });
     await request(server).delete(`/api/todos/${todo.id}`).expect(204);
 
     const found = await prisma.todo.findUnique({ where: { id: todo.id } });
