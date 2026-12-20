@@ -1,3 +1,4 @@
+import http from 'node:http';
 import Fastify from 'fastify';
 import { env } from './utils/env.js';
 import { todoRoutes } from './routes/todos.js';
@@ -41,12 +42,13 @@ if (import.meta.url === process.argv[1]) {
 // Export default para o Vercel serverless
 let appInstance: Awaited<ReturnType<typeof buildApp>> | null = null;
 
-export default async function handler(req: any, res: any) {
+export default async function handler(req: http.IncomingMessage, res: http.ServerResponse) {
   if (!appInstance) {
     appInstance = await buildApp();
     await appInstance.ready();
   }
 
   // Repassa a requisição Node.js para o servidor HTTP do Fastify
-  (appInstance.server as any).emit('request', req, res);
+  const server = appInstance.server as http.Server;
+  server.emit('request', req, res);
 }
