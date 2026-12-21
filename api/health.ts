@@ -1,9 +1,6 @@
 import { IncomingMessage, ServerResponse } from 'node:http';
 
-export default async function handler(
-  req: IncomingMessage,
-  res: ServerResponse
-) {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
