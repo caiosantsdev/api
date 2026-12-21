@@ -51,6 +51,23 @@ if (import.meta.url === process.argv[1]) {
 let appInstance: Awaited<ReturnType<typeof buildApp>> | null = null;
 
 export default async function handler(req: http.IncomingMessage, res: http.ServerResponse) {
+  // CORS headers diretos (fallback garantido para serverless Vercel)
+  const origin = req.headers.origin;
+  const allowedOrigins = ['https://todo-app-9w65.vercel.app', 'http://localhost:5173'];
+  const isAllowed = allowedOrigins.includes(origin ?? '');
+
+  res.setHeader('Access-Control-Allow-Origin', isAllowed ? origin! : '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+
+  // Responde preflight OPTIONS imediatamente
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
   if (!appInstance) {
     appInstance = await buildApp();
     await appInstance.ready();
