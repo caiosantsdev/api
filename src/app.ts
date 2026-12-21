@@ -21,6 +21,17 @@ export async function buildApp() {
     credentials: true,
   });
 
+  // Força headers CORS em todas as respostas (fallback para serverless)
+  app.addHook('onResponse', async (req, res) => {
+    const origin = req.headers.origin;
+    const allowedOrigins = ['https://todo-app-9w65.vercel.app', 'http://localhost:5173'];
+    const isAllowed = allowedOrigins.includes(origin ?? '');
+    res.header('Access-Control-Allow-Origin', isAllowed ? origin! : '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.header('Access-Control-Allow-Credentials', 'true');
+  });
+
   await app.register(authPlugin);
   await app.register(swaggerPlugin);
   await app.register(todoRoutes, { prefix: '/api' });
