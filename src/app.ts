@@ -1,5 +1,6 @@
 import http from 'node:http';
 import Fastify from 'fastify';
+import fastifyCors from '@fastify/cors';
 import { env } from './utils/env.js';
 import { todoRoutes } from './routes/todos.js';
 import { swaggerPlugin } from './plugins/swagger.js';
@@ -11,6 +12,13 @@ export async function buildApp() {
     logger: {
       transport: env.NODE_ENV === 'development' ? { target: 'pino-pretty' } : undefined,
     },
+  });
+
+  await app.register(fastifyCors, {
+    origin: ['https://todo-app-9w65.vercel.app', 'http://localhost:5173'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
   });
 
   await app.register(authPlugin);
