@@ -3,7 +3,8 @@
   "outputDirectory": "dist",
   "framework": null,
   "routes": [
-    { "src": "/health", "methods": ["GET"], "headers": { "Access-Control-Allow-Origin": "*" }, "status": 200 },
-    { "src": "/(.*)", "headers": { "Access-Control-Allow-Origin": "https://todo-app-9w65.vercel.app", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Allow-Credentials": "true" }, "dest": "/src/app.ts" }
+    { "src": "/api/(.*)", "dest": "/api/index.ts" },
+    { "src": "/health", "methods": ["GET"], "dest": "/api/index.ts" },
+    { "src": "/(.*)", "dest": "/api/index.ts" }
   ]
 }
