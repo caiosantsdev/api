@@ -22,19 +22,19 @@ https://api-caio-b612.vercel.app/health
 
 ## 🛠️ Stack
 
-| Camada | Tecnologia |
-|--------|------------|
-| Runtime | Node.js |
-| Framework | Fastify 4 |
-| Linguagem | TypeScript |
-| ORM | Prisma Client |
-| Banco de Dados | PostgreSQL |
-| Validação | Zod |
-| Documentação | @fastify/swagger + @fastify/swagger-ui |
-| Testes | Vitest + Supertest |
-| Lint/Format | ESLint 9 + Prettier |
-| Git Hooks | Husky + lint-staged + commitlint |
-| Deploy | Vercel (serverless) |
+| Camada         | Tecnologia                             |
+| -------------- | -------------------------------------- |
+| Runtime        | Node.js                                |
+| Framework      | Fastify 4                              |
+| Linguagem      | TypeScript                             |
+| ORM            | Prisma Client                          |
+| Banco de Dados | PostgreSQL                             |
+| Validação      | Zod                                    |
+| Documentação   | @fastify/swagger + @fastify/swagger-ui |
+| Testes         | Vitest + Supertest                     |
+| Lint/Format    | ESLint 9 + Prettier                    |
+| Git Hooks      | Husky + lint-staged + commitlint       |
+| Deploy         | Vercel (serverless)                    |
 
 ## 🚀 Como rodar localmente
 
